@@ -184,7 +184,7 @@
     <div class="msg" id="signinMsg" role="alert"></div>
   </div>
   <main id="board" class="stack" style="gap:20px" hidden><div class="empty">Loading your training...</div></main>
-  <div class="foot">BQE Software &middot; Internal &middot; Version 1.1</div>
+  <div class="foot">BQE Software &middot; Internal &middot; Version 1.2</div>
 </div>
 <div id="zoom" hidden></div>
 <div id="toast" role="status" hidden></div>
@@ -252,6 +252,17 @@
     }).join("");
   }
 
+  // Sample records: only the rows for this scenario, and nothing at all when it has none.
+  function records(html, n) {
+    var d = document.createElement("div"); d.innerHTML = html || "";
+    var rows = Array.prototype.filter.call(d.querySelectorAll("tbody tr"), function (tr) { return tr.cells[0].textContent.trim() === String(n); });
+    if (!rows.length) return "";
+    var line = function (tr) { return "<tr>" + Array.prototype.slice.call(tr.cells, 1).map(function (c) { return c.outerHTML; }).join("") + "</tr>"; };
+    var expense = rows.some(function (tr) { return tr.cells[1].textContent === "Expense"; }), tips = d.querySelector("h3");
+    var intro = d.querySelector("p").innerHTML; if (n !== 2) intro = intro.replace(/ Keep the \$150 expense[^.]*\./, "");
+    return '<details style="margin-top:16px"><summary class="link">Sample records to try this in the sample company</summary><div><p>' + intro + "</p><table><thead>" + line(d.querySelector("thead tr")) + "</thead><tbody>" + rows.map(line).join("") + "</tbody></table>" + (expense && tips ? "<h4>" + tips.innerHTML + "</h4><p>" + tips.nextElementSibling.innerHTML + "</p>" : "") + "</div></details>";
+  }
+
   // ---- session: lessons and scenarios, one step at a time ----
   function fail(e) { app.innerHTML = '<div class="panel stack"><p style="margin:0">' + esc(e.message) + '</p><div><a class="btn" href="#home">Back to my training</a></div></div>'; }
   function session(id, step) {
@@ -274,7 +285,7 @@
         var on = p.indexOf(k) >= 0;
         return '<button type="button" class="opt' + (on ? (o.ok ? " yes" : " no") : "") + '" data-do="pick" data-k="' + k + '"' + (on || ready ? " disabled" : "") + ">" + esc(o.t) + (on ? "<small>" + (o.ok ? "Right. The steps are below." : "Not the best move. " + esc(o.f) + (ready ? "" : " Try another one.")) + "</small>" : "") + "</button>";
       }).join("") + "</div>";
-      if (ready) h += '<h4>How to work it</h4>' + (scen.body.indexOf("data-img") >= 0 ? '<p class="muted" style="margin:0">Click a picture to see it full size.</p>' : "") + '<div class="body">' + scen.body + "</div>" + (s.records ? '<details style="margin-top:16px"><summary class="link">Sample records for scenario ' + scen.n + ", if you want to try it in the sample company</summary><div>" + s.records + "</div></details>" : "");
+      if (ready) h += '<h4>How to work it</h4>' + (scen.body.indexOf("data-img") >= 0 ? '<p class="muted" style="margin:0">Click a picture to see it full size.</p>' : "") + '<div class="body">' + scen.body.replace(/<p><span class="lab">Setup:<\/span> None\.<\/p>/, "") + "</div>" + records(s.records, scen.n);
     }
     var isDone = done.indexOf(cur.id) >= 0, label = next ? "Next" : "Finish";
     var html = '<div><a class="link" href="' + (t ? "#home" : "#content") + '">Back to ' + (t ? "my training" : "sessions") + '</a><h1 style="font-size:28px">' + s.n + ". " + esc(s.title) + '</h1><div class="facts">' + (t ? '<span class="chip ' + x.c + '">' + x.t + "</span><span>" + done.length + " of " + all.length + " steps done</span>" + scores(x.graded, true) : '<span class="chip">Teacher preview, nothing is saved</span>') + '</div></div><div class="player"><nav class="panel steps" aria-label="Steps"><h4>Concepts</h4>' + all.filter(function (a) { return a.l; }).map(link).join("") + (s.scenarios.length ? "<h4>Scenarios</h4>" + all.filter(function (a) { return !a.l; }).map(link).join("") : "") + '</nav><article class="panel content">' + h + '<div class="nav">' + (i ? '<a class="btn" href="#s/' + id + "/" + all[i - 1].id + '">Back</a>' : "<span></span>") + '<button type="button" class="btn primary" data-do="next" data-s="' + id + '" data-i="' + cur.id + '" data-n="' + (next ? next.id : "") + '" data-save="' + (t && !isDone ? 1 : "") + '"' + (ready || isDone ? "" : " disabled") + ">" + label + "</button></div></article></div>";
