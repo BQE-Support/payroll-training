@@ -1,0 +1,478 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Payroll Training</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%233454D1'/%3E%3Cpath d='M8 9h7v6H8zM17 9h7v6h-7zM8 17h7v6H8zM17 17h7v6h-7z' fill='white'/%3E%3C/svg%3E">
+<script src="bqe-board.js"></script>
+<style>
+  :root {
+    --bg: #F5F6F9; --surface: #FFFFFF; --surface-alt: #ECEFF5; --border: #DDE1EA;
+    --ink: #16213E; --ink-2: #47517A; --ink-3: #6B7396;
+    --accent: #3454D1; --accent-soft: #E7EBFB;
+    --good: #1E8A5F; --good-soft: #E4F5EC; --warning: #B8801E; --warning-soft: #FBF1DE;
+    --critical: #C23B3B; --critical-soft: #FBE7E4;
+    --shadow: 0 1px 2px rgba(22,33,62,0.06), 0 6px 16px rgba(22,33,62,0.06);
+    --serif: Georgia, "Iowan Old Style", "Source Serif 4", "Times New Roman", serif;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0C1220; --surface: #131A2B; --surface-alt: #1B2438; --border: #29334A;
+      --ink: #E9ECF6; --ink-2: #B0B7D1; --ink-3: #8F99B6; --accent: #7C93F5; --accent-soft: #1E2748;
+      --good: #4FC090; --good-soft: #123024; --warning: #E3AC49; --warning-soft: #34240A;
+      --critical: #E2685A; --critical-soft: #38201B;
+      --shadow: 0 1px 2px rgba(0,0,0,0.35), 0 6px 20px rgba(0,0,0,0.3);
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0C1220; --surface: #131A2B; --surface-alt: #1B2438; --border: #29334A;
+    --ink: #E9ECF6; --ink-2: #B0B7D1; --ink-3: #8F99B6; --accent: #7C93F5; --accent-soft: #1E2748;
+    --good: #4FC090; --good-soft: #123024; --warning: #E3AC49; --warning-soft: #34240A;
+    --critical: #E2685A; --critical-soft: #38201B;
+    --shadow: 0 1px 2px rgba(0,0,0,0.35), 0 6px 20px rgba(0,0,0,0.3);
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 14px; line-height: 1.5; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 24px 16px 40px; display: flex; flex-direction: column; gap: 22px; }
+  .topbar { display: flex; align-items: center; justify-content: flex-end; gap: 10px; flex-wrap: wrap; font-size: 12.5px; color: var(--ink-2); }
+  .top-btn { border: 1px solid var(--border); background: var(--surface); color: var(--ink-2); border-radius: 999px; padding: 5px 12px; font: inherit; font-size: 12.5px; cursor: pointer; }
+  .top-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .eyebrow { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); font-weight: 600; }
+  h1 { font-family: var(--serif); font-weight: 600; font-size: 34px; line-height: 1.15; margin: 4px 0 6px; text-wrap: balance; }
+  h2 { font-family: var(--serif); font-weight: 600; font-size: 22px; margin: 0; }
+  .scope { color: var(--ink-2); max-width: 65ch; margin: 0 0 10px; }
+  .tag { display: inline-block; font-size: 12px; color: var(--ink-2); background: var(--surface-alt); border: 1px solid var(--border); border-radius: 999px; padding: 2px 10px; }
+  .signin { max-width: 440px; margin: 12vh auto 0; text-align: center; display: flex; flex-direction: column; gap: 14px; align-items: center; }
+  .signin p { color: var(--ink-2); margin: 0; }
+  .signin .msg { color: var(--critical); font-size: 13px; }
+  .signin .note { color: var(--good); font-size: 13px; }
+  .signin a { color: var(--accent); }
+  .tiny { font-size: 12.5px; }
+  .primary-btn { background: var(--accent); color: #fff; border: 0; border-radius: 8px; padding: 10px 18px; font: inherit; font-weight: 600; cursor: pointer; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+  .kpi { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; box-shadow: var(--shadow); min-width: 0; }
+  .kpi .v { font-family: var(--serif); font-size: 28px; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .kpi .l { font-size: 12px; color: var(--ink-2); margin-top: 2px; }
+  .sec-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .sec-note { color: var(--ink-2); font-size: 13px; margin: 2px 0 0; }
+  .pagenav { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .btn { font: inherit; font-size: 13px; border: 1px solid var(--border); background: var(--surface); color: var(--ink); border-radius: 8px; padding: 7px 14px; cursor: pointer; text-decoration: none; display: inline-block; }
+  .btn:hover { border-color: var(--accent); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+  :root[data-theme="dark"] .btn.primary, :root[data-theme="dark"] .primary-btn { color: #0C1220; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .btn.primary, :root:not([data-theme="light"]) .primary-btn { color: #0C1220; } }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .btn.danger { color: var(--critical); }
+  .btn.danger.sure { background: var(--critical-soft); border-color: var(--critical); }
+  .link { border: 0; background: none; color: var(--accent); font: inherit; padding: 0; cursor: pointer; text-align: left; text-decoration: none; }
+  .link:hover { text-decoration: underline; }
+  .pagenav a { font-size: 13px; text-decoration: none; color: var(--ink-2); background: var(--surface); border: 1px solid var(--border); border-radius: 999px; padding: 6px 14px; }
+  .pagenav a:hover { border-color: var(--accent); }
+  .pagenav a.on { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+  .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; box-shadow: var(--shadow); min-width: 0; }
+  .stack { display: flex; flex-direction: column; gap: 14px; }
+  .chip { display: inline-block; font-size: 12px; border-radius: 999px; padding: 2px 10px; white-space: nowrap; color: var(--ink-2); background: var(--surface-alt); }
+  .chip.go { color: var(--accent); background: var(--accent-soft); }
+  .chip.good { color: var(--good); background: var(--good-soft); }
+  .chip.warn { color: var(--warning); background: var(--warning-soft); }
+  .chip.bad { color: var(--critical); background: var(--critical-soft); }
+  .empty, .muted { color: var(--ink-2); font-size: 13px; }
+  .ses { display: grid; grid-template-columns: 40px 1fr auto; gap: 6px 16px; align-items: center; }
+  .num { width: 40px; height: 40px; border-radius: 50%; background: var(--surface-alt); color: var(--ink-2); font-family: var(--serif); font-size: 18px; display: flex; align-items: center; justify-content: center; }
+  .num.good { background: var(--good-soft); color: var(--good); }
+  .ses h3 { font-family: var(--serif); font-size: 19px; font-weight: 600; margin: 0; }
+  .ses p { margin: 2px 0 6px; color: var(--ink-2); font-size: 13px; }
+  .facts { display: flex; gap: 6px 14px; flex-wrap: wrap; align-items: center; font-size: 12.5px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+  .track { height: 6px; background: var(--surface-alt); border-radius: 999px; overflow: hidden; }
+  .fill { height: 100%; background: var(--accent); }
+  .player { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 18px; align-items: start; }
+  .steps { padding: 10px; display: flex; flex-direction: column; gap: 2px; position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow-y: auto; }
+  .steps h4 { margin: 8px 8px 2px; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); }
+  .steps a { display: flex; gap: 8px; text-decoration: none; color: var(--ink); font-size: 13px; line-height: 1.35; padding: 7px 8px; border-radius: 8px; }
+  .steps a:hover { background: var(--surface-alt); }
+  .steps a.on { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+  .dot { flex: none; width: 12px; height: 12px; margin-top: 3px; border-radius: 50%; border: 2px solid var(--border); }
+  .dot.done { background: var(--good); border-color: var(--good); }
+  .content { padding: 26px 30px; font-size: 15.5px; line-height: 1.6; }
+  .content h2 { font-size: 26px; line-height: 1.25; margin: 2px 0 12px; text-wrap: balance; }
+  .content > .body > p, .content > .body > ul, .content li p, .content .ans p { max-width: 68ch; }
+  .content ol { padding-left: 24px; }
+  .content li { margin: 0 0 8px; }
+  .content li p { margin: 0 0 6px; }
+  .content h4 { font-family: var(--serif); font-size: 17px; margin: 14px 0 4px; }
+  .content .lab { font-weight: 600; }
+  .content .meta { font-size: 12.5px; color: var(--ink-2); }
+  .content figure { margin: 10px 0 18px; }
+  .content img { max-width: 100%; height: auto; display: block; border: 1px solid var(--border); border-radius: 6px; cursor: zoom-in; background: var(--surface-alt); }
+  .content figcaption { font-size: 12.5px; color: var(--ink-2); margin-top: 4px; }
+  .content .ans { background: var(--good-soft); border-radius: 10px; padding: 4px 20px 12px; margin-top: 16px; }
+  .content table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .content th, .content td { text-align: left; vertical-align: top; padding: 7px 10px 7px 0; border-bottom: 1px solid var(--border); overflow-wrap: anywhere; }
+  .content th { color: var(--ink-2); font-weight: 600; }
+  .ask { background: var(--surface-alt); border-radius: 14px 14px 14px 2px; padding: 14px 18px; margin: 0 0 18px; max-width: 68ch; }
+  .ask .eyebrow { display: block; margin-bottom: 2px; }
+  .opts { display: flex; flex-direction: column; gap: 10px; margin: 10px 0 16px; }
+  .opt { font: inherit; text-align: left; color: var(--ink); background: var(--surface); border: 1.5px solid var(--border); border-radius: 10px; padding: 12px 16px; cursor: pointer; line-height: 1.45; }
+  .opt:hover:not(:disabled) { border-color: var(--accent); }
+  .opt:disabled { cursor: default; color: var(--ink); }
+  .opt.sel { border-color: var(--accent); background: var(--accent-soft); }
+  .opt.yes { border-color: var(--good); background: var(--good-soft); }
+  .opt.no { border-color: var(--critical); background: var(--critical-soft); }
+  .opt small { display: block; margin-top: 4px; font-size: 13.5px; }
+  .nav { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; border-top: 1px solid var(--border); margin-top: 22px; padding-top: 16px; }
+  .quiz { max-width: 760px; width: 100%; margin: 0 auto; }
+  .score { font-family: var(--serif); font-size: 64px; line-height: 1; font-variant-numeric: tabular-nums; }
+  .score.good { color: var(--good); } .score.bad { color: var(--critical); }
+  .res { padding: 12px 0; border-bottom: 1px solid var(--border); }
+  .res .q { font-weight: 600; overflow-wrap: anywhere; }
+  .res .a { font-size: 14px; color: var(--ink-2); overflow-wrap: anywhere; }
+  .person { padding: 14px 0; border-bottom: 1px solid var(--border); }
+  .person:last-of-type { border-bottom: 0; }
+  .person-top { display: flex; justify-content: space-between; gap: 4px 14px; flex-wrap: wrap; margin-bottom: 8px; }
+  .person-top strong { font-family: var(--serif); font-size: 17px; font-weight: 600; }
+  .cells { display: grid; grid-template-columns: repeat(14, minmax(0, 1fr)); gap: 5px; }
+  .cell { font: inherit; border: 1px solid transparent; border-radius: 8px; background: var(--surface-alt); color: var(--ink-2); padding: 5px 2px; text-align: center; cursor: pointer; min-width: 0; font-variant-numeric: tabular-nums; }
+  .cell b { display: block; font-weight: 600; font-size: 13.5px; line-height: 1.3; }
+  .cell span { display: block; font-size: 10.5px; line-height: 1.2; }
+  .cell:hover { border-color: var(--accent); }
+  .cell.on { outline: 2px solid var(--accent); }
+  .cell.none { background: none; border: 1px dashed var(--border); color: var(--ink-3); }
+  .cell.good { background: var(--good-soft); color: var(--good); } .cell.bad { background: var(--critical-soft); color: var(--critical); } .cell.go { background: var(--accent-soft); color: var(--accent); }
+  .drill { margin-top: 10px; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
+  .drill-top { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
+  .drill h4 { margin: 0; font-family: var(--serif); font-size: 16px; }
+  .try { display: flex; gap: 4px 14px; flex-wrap: wrap; padding: 7px 0; border-bottom: 1px dashed var(--border); font-size: 13.5px; }
+  .try b { min-width: 110px; font-weight: 600; }
+  .row { display: flex; gap: 12px; flex-wrap: wrap; align-items: end; margin-top: 12px; }
+  .row label, .fld { display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; color: var(--ink-2); }
+  input[type=date], select { font: inherit; font-size: 14px; color: var(--ink); background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px; color-scheme: light dark; }
+  .picks { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .picks h3 { font-size: 14px; margin: 0 0 6px; display: flex; justify-content: space-between; }
+  .pick { display: flex; gap: 9px; align-items: flex-start; padding: 5px 0; font-size: 14px; }
+  .pick input { width: 17px; height: 17px; margin: 2px 0 0; accent-color: var(--accent); flex: none; }
+  .miss { display: grid; grid-template-columns: 1fr auto; gap: 4px 16px; padding: 9px 0; border-bottom: 1px solid var(--border); }
+  .foot { text-align: center; color: var(--ink-3); font-size: 12px; }
+  #toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: 16px; background: var(--ink); color: var(--bg); padding: 8px 14px; border-radius: 8px; font-size: 13px; z-index: 30; max-width: 90vw; }
+  #zoom { position: fixed; inset: 0; z-index: 20; background: rgba(12,18,32,.85); overflow: auto; padding: 24px; cursor: zoom-out; border: 0; }
+  #zoom img { display: block; margin: auto; max-width: none; background: #fff; }
+  @media (max-width: 760px) {
+    h1 { font-size: 28px; } .player, .picks { grid-template-columns: minmax(0, 1fr); } .steps { position: static; max-height: 220px; }
+    .content { padding: 18px 16px; } .cells { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+    .ses { grid-template-columns: 40px minmax(0, 1fr); } .ses .do { grid-column: 2; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar" id="topbar" hidden>
+    <span id="viewerName"></span>
+    <button type="button" class="top-btn" id="refreshBtn">Refresh</button>
+    <button type="button" class="top-btn" id="themeBtn">Theme</button>
+    <button type="button" class="top-btn" id="signOutBtn">Sign out</button>
+  </div>
+  <div class="signin" id="signin" hidden>
+    <div class="eyebrow">BQE Support</div>
+    <h1>Payroll Training</h1>
+    <p>Sign in with your RingCentral account to see your training.</p>
+    <button type="button" class="primary-btn" id="signInBtn">Sign in with RingCentral</button>
+    <div class="msg" id="signinMsg" role="alert"></div>
+  </div>
+  <main id="board" class="stack" style="gap:20px" hidden><div class="empty">Loading your training...</div></main>
+  <div class="foot">BQE Software &middot; Internal &middot; Version 1.0</div>
+</div>
+<div id="zoom" hidden></div>
+<div id="toast" role="status" hidden></div>
+
+<script>
+(function () {
+  var FN = "payroll-training", D = null, SES = {}, SCN = {}, KEY = {}, RES = {};
+  var cell = null, sure = false, quiz = null, picked = {}, started = false, loadedAt = 0, form = { a: {}, s: {}, due: "", delay: "1" };
+  var app = document.getElementById("board");
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function day(s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s || ""); return m ? new Date(+m[1], m[2] - 1, +m[3]).toLocaleDateString("en-US", { month: "short", day: "numeric" }) : ""; }
+  function stamp(s) { return s ? new Date(s).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : ""; }
+  function plural(n, w) { return n + " " + w + (n === 1 ? "" : "s"); }
+  var tt; function toast(m) { $("toast").textContent = m; $("toast").hidden = false; clearTimeout(tt); tt = setTimeout(function () { $("toast").hidden = true; }, 4000); }
+  function post(b) { return BQEBoard.api(FN, { method: "POST", body: b }); }
+  function store(k, v) { try { if (v === undefined) return JSON.parse(localStorage.getItem(k) || "null"); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } }
+  function ses(id) { return D.sessions.filter(function (s) { return s.id === id; })[0]; }
+  function ordinal(n) { return n === 1 ? "Original" : n === 2 ? "Second" : n === 3 ? "Third" : "Try " + n; }
+
+  // Where one person stands in one session. Used for the agent's own list and for the teacher's grid.
+  function stand(s, task, atts, tasks, all) {
+    var g = atts.filter(function (a) { return a.submitted_at; }).sort(function (a, b) { return a.no - b.no; });
+    var pass = g.some(function (a) { return a.passed; }), open = atts.some(function (a) { return !a.submitted_at; });
+    var o = { graded: g, pass: pass, late: !!(task && task.due && task.due < D.today && !pass), done: task ? task.done.length : 0, of: s.lessons + s.scenarios };
+    var failed = g.length && !pass;
+    if (pass) { o.t = "Passed"; o.c = "good"; o.b = "Review"; o.to = "#s/" + s.id; }
+    else if (open) { o.t = "Quiz in progress"; o.c = "go"; o.b = "Resume quiz"; o.to = "#q/" + s.id; }
+    else if (s.kind === "final") {
+      var others = (tasks || []).filter(function (t) { return t.session_id !== s.id; });
+      var ready = others.length && others.every(function (t) { return all.some(function (a) { return a.session_id === t.session_id && a.passed; }); });
+      o.t = ready ? (failed ? "Retake needed" : "Ready") : "Locked until the other sessions are passed"; o.c = ready ? "go" : ""; if (ready) { o.b = failed ? "Retake" : "Start"; o.to = "#q/" + s.id; }
+    }
+    else if (task && task.studied_at) {
+      if (task.opens <= D.today) { o.t = "Quiz ready"; o.c = "go"; o.b = "Take the quiz"; o.to = "#q/" + s.id; }
+      else { o.t = "Quiz opens " + day(task.opens); o.c = "warn"; o.b = "Review"; o.to = "#s/" + s.id; }
+    }
+    else if (failed) { o.t = "Redo this section"; o.c = "bad"; o.b = o.done ? "Continue" : "Redo"; o.to = "#s/" + s.id; }
+    else if (o.done) { o.t = "In progress"; o.c = "go"; o.b = "Continue"; o.to = "#s/" + s.id; }
+    else { o.t = "Not started"; o.c = ""; o.b = "Start"; o.to = "#s/" + s.id; }
+    return o;
+  }
+  function mine(id) { return D.tasks.filter(function (t) { return t.session_id === id; })[0]; }
+  function myStand(s) { return stand(s, mine(s.id), D.attempts.filter(function (a) { return a.session_id === s.id; }), D.tasks, D.attempts); }
+  function scores(g, links) {
+    return g.map(function (a) { var t = ordinal(a.no) + " score " + a.score + "%"; return links ? '<a class="link" href="#r/' + a.id + '">' + t + "</a>" : "<span>" + t + "</span>"; }).join("");
+  }
+  function head(title, scope) { return '<header><div class="eyebrow">BQE Support</div><h1>' + title + '</h1><p class="scope" style="margin:0">' + scope + "</p></header>"; }
+  function tabs(on) {
+    if (!D.viewer.teacher) return "";
+    return '<nav class="pagenav" aria-label="Pages">' + [["team", "Team scores"], ["assign", "Assign"], ["content", "Sessions and quizzes"], ["home", "My training"]].map(function (t) { return '<a href="#' + t[0] + '"' + (t[0] === on ? ' class="on" aria-current="page"' : "") + ">" + t[1] + "</a>"; }).join("") + "</nav>";
+  }
+
+  // ---- agent: my training ----
+  function home() {
+    var list = D.sessions.filter(function (s) { return mine(s.id); });
+    var h = head("Payroll Training", "Read the short lessons, work through the scenarios, then take the graded quiz. You need " + D.passMark + "% to pass. Below that, you redo the section and take the quiz again. Every score is kept.") + tabs("home");
+    if (!list.length) return h + '<div class="panel empty">' + (D.viewer.teacher ? "No sessions are assigned to you. To see what agents see, open one under Sessions and quizzes." : "You have no training assigned yet. Your teacher will add it here.") + "</div>";
+    var st = list.map(myStand), passed = st.filter(function (x) { return x.pass; }).length, firsts = st.filter(function (x) { return x.graded.length; }).map(function (x) { return x.graded[0].score; });
+    var due = list.map(function (s, i) { return st[i].pass ? "" : mine(s.id).due || ""; }).filter(Boolean).sort()[0];
+    h += '<section class="kpis"><div class="kpi"><div class="v">' + passed + " of " + list.length + '</div><div class="l">Sessions passed</div></div><div class="kpi"><div class="v">' + (firsts.length ? Math.round(firsts.reduce(function (a, b) { return a + b; }, 0) / firsts.length) + "%" : "None yet") + '</div><div class="l">Average original score</div></div><div class="kpi"><div class="v">' + (due ? day(due) : "None") + '</div><div class="l">Next due date</div></div></section>';
+    return h + list.map(function (s, i) {
+      var x = st[i], t = mine(s.id);
+      return '<section class="panel ses"><div class="num' + (x.pass ? " good" : "") + '">' + s.n + '</div><div><h3>' + esc(s.title) + "</h3><p>" + esc(s.blurb) + '</p><div class="facts"><span class="chip ' + x.c + '">' + x.t + "</span>" + (x.late ? '<span class="chip bad">Overdue</span>' : "") + (t.due ? "<span>Due " + day(t.due) + "</span>" : "") + (s.kind === "final" ? "<span>" + plural(s.questions, "question") + "</span>" : "<span>" + (x.pass ? x.of : x.done) + " of " + x.of + " steps</span>") + scores(x.graded, true) + "</div></div><div class=\"do\">" + (x.b ? '<a class="btn' + (x.pass ? "" : " primary") + '" href="' + x.to + '">' + x.b + "</a>" : "") + "</div></section>";
+    }).join("");
+  }
+
+  // ---- session: lessons and scenarios, one step at a time ----
+  function fail(e) { app.innerHTML = '<div class="panel stack"><p style="margin:0">' + esc(e.message) + '</p><div><a class="btn" href="#home">Back to my training</a></div></div>'; }
+  function session(id, step) {
+    var s = SES[id];
+    if (!s) { app.innerHTML = '<div class="empty">Loading the session...</div>'; post({ action: "session", id: id }).then(function (j) { SES[id] = j; route(); }).catch(fail); return; }
+    if (s.kind === "final") { location.replace("#home"); return; }
+    var all = s.lessons.map(function (l) { return { id: l.id, t: l.title, l: l }; }).concat(s.scenarios.map(function (c) { return { id: c.id, t: c.title }; }));
+    var t = mine(id), done = t ? t.done : [], x = t && myStand(ses(id));
+    var i = all.findIndex(function (a) { return a.id === step; });
+    if (i < 0) { i = all.findIndex(function (a) { return done.indexOf(a.id) < 0; }); if (i < 0) i = 0; }
+    var cur = all[i], next = all[i + 1], scen = SCN[cur.id];
+    if (!cur.l && !scen) post({ action: "scenario", id: cur.id }).then(function (j) { SCN[cur.id] = j; route(); }).catch(fail);
+    var link = function (a) { return '<a href="#s/' + id + "/" + a.id + '"' + (a === cur ? ' class="on" aria-current="step"' : "") + '><span class="dot' + (done.indexOf(a.id) >= 0 ? " done" : "") + '"></span><span>' + esc(a.t) + (done.indexOf(a.id) >= 0 ? '<span style="position:absolute;left:-9999px"> (done)</span>' : "") + "</span></a>"; };
+    var ready = !!cur.l, h = "";
+    if (cur.l) h = '<div class="eyebrow">Lesson ' + (i + 1) + " of " + s.lessons.length + "</div><h2>" + esc(cur.t) + '</h2><div class="body">' + cur.l.body + "</div>";
+    else if (!scen) h = '<div class="empty">Loading the scenario...</div>';
+    else {
+      var p = picked[cur.id] || []; ready = p.some(function (k) { return scen.practice[k].ok; });
+      h = '<div class="eyebrow">Scenario ' + (i + 1 - s.lessons.length) + " of " + s.scenarios.length + "</div><h2>" + esc(scen.title) + '</h2><div class="ask"><span class="eyebrow">The customer says</span>' + esc(scen.customer) + '</div><h4>What would you do first?</h4><p class="muted" style="margin:0">This part is practice. It is not graded.</p><div class="opts">' + scen.practice.map(function (o, k) {
+        var on = p.indexOf(k) >= 0;
+        return '<button type="button" class="opt' + (on ? (o.ok ? " yes" : " no") : "") + '" data-do="pick" data-k="' + k + '"' + (on || ready ? " disabled" : "") + ">" + esc(o.t) + (on ? "<small>" + (o.ok ? "Right. The steps are below." : "Not the best move. " + esc(o.f) + (ready ? "" : " Try another one.")) + "</small>" : "") + "</button>";
+      }).join("") + "</div>";
+      if (ready) h += '<h4>How to work it</h4>' + (scen.body.indexOf("data-img") >= 0 ? '<p class="muted" style="margin:0">Click a picture to see it full size.</p>' : "") + '<div class="body">' + scen.body + "</div>" + (s.records ? '<details style="margin-top:16px"><summary class="link">Sample records for scenario ' + scen.n + ", if you want to try it in the sample company</summary><div>" + s.records + "</div></details>" : "");
+    }
+    var isDone = done.indexOf(cur.id) >= 0, label = next ? (next.l ? "Next lesson" : "Next scenario") : "Finish";
+    var html = '<div><a class="link" href="' + (t ? "#home" : "#content") + '">Back to ' + (t ? "my training" : "sessions") + '</a><h1 style="font-size:28px">' + s.n + ". " + esc(s.title) + '</h1><div class="facts">' + (t ? '<span class="chip ' + x.c + '">' + x.t + "</span><span>" + done.length + " of " + all.length + " steps done</span>" + scores(x.graded, true) : '<span class="chip">Teacher preview, nothing is saved</span>') + '</div></div><div class="player"><nav class="panel steps" aria-label="Steps"><h4>Lessons</h4>' + all.filter(function (a) { return a.l; }).map(link).join("") + (s.scenarios.length ? "<h4>Scenarios</h4>" + all.filter(function (a) { return !a.l; }).map(link).join("") : "") + '</nav><article class="panel content">' + h + '<div class="nav">' + (i ? '<a class="btn" href="#s/' + id + "/" + all[i - 1].id + '">Back</a>' : "<span></span>") + '<button type="button" class="btn primary" data-do="next" data-s="' + id + '" data-i="' + cur.id + '" data-n="' + (next ? next.id : "") + '" data-save="' + (t && !isDone ? 1 : "") + '"' + (ready || isDone ? "" : " disabled") + ">" + label + "</button></div></article></div>";
+    app.innerHTML = html;
+    if (scen) app.querySelectorAll("img[data-img]").forEach(function (im) { im.src = scen.images[im.getAttribute("data-img")] || ""; im.tabIndex = 0; });
+  }
+
+  // ---- quiz ----
+  function quizPage(id) {
+    if (!quiz || quiz.id !== id) {
+      app.innerHTML = '<div class="empty">Opening the quiz...</div>';
+      post({ action: "quiz_start", session: id }).then(function (j) {
+        delete SES[id];
+        var a = store("pt.quiz." + j.attempt) || [];
+        quiz = { id: id, a: j.attempt, no: j.no, title: j.title, qs: j.questions, ans: j.questions.map(function (q, i) { return a[i] == null ? null : a[i]; }), at: 0 };
+        var f = quiz.ans.indexOf(null); quiz.at = f < 0 ? quiz.qs.length - 1 : f;
+        if (location.hash === "#q/" + id) route();
+      }).catch(fail); return;
+    }
+    var k = quiz.at, q = quiz.qs[k], left = quiz.ans.filter(function (a) { return a === null; }).length, last = k === quiz.qs.length - 1;
+    app.innerHTML = '<div class="quiz stack"><div><div class="eyebrow">Graded quiz' + (quiz.no > 1 ? ", try " + quiz.no : "") + '</div><h1 style="font-size:28px">' + esc(quiz.title) + '</h1><p class="scope" style="margin:0">You need ' + D.passMark + '% to pass. The lessons for this session are closed until you submit.</p></div><div class="panel content"><div class="facts" style="margin-bottom:8px"><span>Question ' + (k + 1) + " of " + quiz.qs.length + '</span></div><div class="track"><div class="fill" style="width:' + Math.round((quiz.qs.length - left) * 100 / quiz.qs.length) + '%"></div></div><h2 style="margin-top:18px;font-size:22px" id="qt">' + esc(q.t) + '</h2><div class="opts" role="radiogroup" aria-labelledby="qt">' + q.o.map(function (o, i) { return '<button type="button" role="radio" aria-checked="' + (quiz.ans[k] === i) + '" class="opt' + (quiz.ans[k] === i ? " sel" : "") + '" data-do="ans" data-k="' + i + '">' + esc(o) + "</button>"; }).join("") + '</div><div class="nav"><button type="button" class="btn" data-do="qgo" data-k="-1"' + (k ? "" : " disabled") + ">Back</button>" + (last ? '<button type="button" class="btn primary" data-do="submit"' + (left ? " disabled" : "") + ">Submit for a grade</button>" : '<button type="button" class="btn primary" data-do="qgo" data-k="1"' + (quiz.ans[k] === null ? " disabled" : "") + ">Next</button>") + "</div>" + (last && left && quiz.ans[k] !== null ? '<p class="muted">' + plural(left, "question") + " still to answer.</p>" : "") + "</div></div>";
+  }
+
+  // ---- one graded try ----
+  function result(id) {
+    var r = RES[id];
+    if (!r) { app.innerHTML = '<div class="empty">Loading the score...</div>'; post({ action: "attempt", id: id }).then(function (j) { RES[id] = j; route(); }).catch(fail); return; }
+    var own = r.agent_id === D.viewer.agentId, s = ses(r.session_id) || { title: "Session", kind: "" }, fin = s.kind === "final", passedLater = own && D.attempts.some(function (a) { return a.session_id === r.session_id && a.passed; });
+    var other = (own ? D.attempts : D.team.attempts).filter(function (a) { return a.session_id === r.session_id && a.agent_id === r.agent_id && a.submitted_at && a.id !== r.id; }).sort(function (a, b) { return a.no - b.no; });
+    var msg = r.passed ? "Passed. The answers are below." : fin ? "Below " + D.passMark + "%. Look over the questions you missed, then retake the assessment." : "Below " + D.passMark + "%. Redo the lessons and scenarios in this section, then take the quiz again. This score stays on record.";
+    app.innerHTML = '<div class="quiz stack"><div><a class="link" href="' + (own ? "#home" : "#team") + '">Back to ' + (own ? "my training" : "team scores") + '</a><h1 style="font-size:28px">' + esc(s.title) + '</h1><p class="scope" style="margin:0">' + (own ? "" : esc(nameOf(r.agent_id)) + ". ") + ordinal(r.no) + " score, " + stamp(r.submitted_at) + '</p></div><section class="panel content"><div class="score ' + (r.passed ? "good" : "bad") + '">' + r.score + "%</div><p>" + r.correct + " of " + r.total + " right. " + (own ? msg : r.passed ? "Passed." : "Below " + D.passMark + "%.") + '</p><div class="facts">' + scores(other, true) + "</div>" + (own && !r.passed && !passedLater ? '<p><a class="btn primary" href="' + (fin ? "#q/" : "#s/") + r.session_id + '">' + (fin ? "Retake" : "Redo this section") + "</a></p>" : "") + "</section><section class=\"panel content\"><h2 style=\"font-size:20px\">Your questions</h2>".replace("Your questions", own ? "Your questions" : "Questions") + r.items.map(function (q) {
+      return '<div class="res"><div class="q">' + esc(q.t) + '</div><div class="a"><span class="chip ' + (q.right ? "good" : "bad") + '">' + (q.right ? "Right" : "Wrong") + "</span> " + (own ? "You" : "They") + " chose: " + esc(q.picked) + "</div>" + (q.key ? (q.right ? "" : '<div class="a">Right answer: ' + esc(q.key) + "</div>") + '<div class="a">' + esc(q.why) + "</div>" : "") + "</div>";
+    }).join("") + (own && !r.passed ? '<p class="muted">The right answers show once you pass.</p>' : "") + "</section></div>";
+  }
+
+  // ---- teacher ----
+  function nameOf(id) { var p = D.team.people.filter(function (p) { return p.agent_id === id; })[0]; return p ? p.name : "Former member"; }
+  function people() {
+    var ids = {}; D.team.people.forEach(function (p) { if (p.role === "viewer") ids[p.agent_id] = 1; });
+    D.team.tasks.concat(D.team.attempts).forEach(function (t) { ids[t.agent_id] = 1; });
+    return Object.keys(ids).sort(function (a, b) { return nameOf(a).localeCompare(nameOf(b)); });
+  }
+  function theirs(id) {
+    var ts = D.team.tasks.filter(function (t) { return t.agent_id === id; }), as = D.team.attempts.filter(function (a) { return a.agent_id === id; });
+    return D.sessions.map(function (s) {
+      var t = ts.filter(function (x) { return x.session_id === s.id; })[0], a = as.filter(function (x) { return x.session_id === s.id; });
+      return t || a.length ? { s: s, t: t, x: stand(s, t, a, ts, as) } : { s: s };
+    });
+  }
+  function drill(id, c) {
+    var h = '<div class="drill" data-drill><div class="drill-top"><h4>' + c.s.n + ". " + esc(c.s.title) + '</h4><button type="button" class="link" data-do="close">Close</button></div>';
+    if (!c.x) return h + '<p class="muted">Not assigned.</p><button type="button" class="btn" data-do="toassign" data-a="' + id + '" data-s="' + c.s.id + '">Assign this session</button></div>';
+    h += '<div class="facts" style="margin:6px 0"><span class="chip ' + c.x.c + '">' + c.x.t + "</span>" + (c.x.late ? '<span class="chip bad">Overdue</span>' : "") + (c.s.kind !== "final" && c.t && !c.x.pass ? "<span>" + c.x.done + " of " + c.x.of + " steps done</span>" : "") + "</div>";
+    h += c.x.graded.length ? c.x.graded.map(function (a) { return '<div class="try"><b>' + ordinal(a.no) + " score</b><span>" + a.score + "% (" + a.correct + " of " + a.total + ")</span><span>" + (a.passed ? "Passed" : "Not passed") + "</span><span>" + stamp(a.submitted_at) + '</span><a class="link" href="#r/' + a.id + '">See the answers</a></div>'; }).join("") : '<p class="muted">No graded quiz yet.</p>';
+    if (c.t) h += '<div class="row"><label>Due date<input type="date" id="dDue" value="' + (c.t.due || "") + '"></label>' + (c.s.kind === "final" ? "" : "<label>Quiz opens" + delaySel("dDelay", c.t.quiz_delay) + "</label>") + '<button type="button" class="btn" data-do="dsave" data-a="' + id + '" data-s="' + c.s.id + '">Save</button><button type="button" class="btn danger' + (sure ? " sure" : "") + '" data-do="unassign" data-a="' + id + '" data-s="' + c.s.id + '">' + (sure ? "Click again to remove. Scores are kept." : "Remove assignment") + "</button></div>";
+    else h += '<p class="muted">No longer assigned. The scores are kept.</p>';
+    return h + "</div>";
+  }
+  function delaySel(id, v) {
+    var o = [[0, "Right after the scenarios"], [1, "The next day"], [2, "2 days later"], [3, "3 days later"], [7, "A week later"]];
+    if (!o.some(function (x) { return x[0] === +v; })) o.push([+v, v + " days later"]);
+    return '<select id="' + id + '">' + o.map(function (x) { return '<option value="' + x[0] + '"' + (x[0] === +v ? " selected" : "") + ">" + x[1] + "</option>"; }).join("") + "</select>";
+  }
+  function team() {
+    var ids = people(), rows = ids.map(theirs), T = D.team, as = T.attempts, firsts = as.filter(function (a) { return a.no === 1; });
+    var assigned = 0, passed = 0, late = 0, redo = 0;
+    rows.forEach(function (r) { r.forEach(function (c) { if (!c.t) return; assigned++; if (c.x.pass) passed++; if (c.x.late) late++; if (c.x.graded.length && !c.x.pass) redo++; }); });
+    var k = function (v, l) { return '<div class="kpi"><div class="v">' + v + '</div><div class="l">' + l + "</div></div>"; };
+    var h = head("Payroll Training", "Scores for the whole team. Click a session to see every try, change the due date or open the quiz early.") + tabs("team");
+    h += '<section class="kpis">' + k(passed + " of " + assigned, "Assigned sessions passed") + k(firsts.length ? Math.round(firsts.reduce(function (a, b) { return a + b.score; }, 0) / firsts.length) + "%" : "None yet", "Average original score") + k(redo, "Sections to redo") + k(late, "Overdue") + "</section>";
+    h += '<section class="panel"><h2>Agents</h2><p class="sec-note">Each box shows the session number, the latest score, and the original score when there was a retake.</p>';
+    h += ids.length ? ids.map(function (id, i) {
+      var r = rows[i], mineT = r.filter(function (c) { return c.t; }), g = r.filter(function (c) { return c.x && c.x.graded.length; });
+      return '<div class="person"><div class="person-top"><strong>' + esc(nameOf(id)) + '</strong><span class="facts"><span>' + mineT.filter(function (c) { return c.x.pass; }).length + " of " + mineT.length + " passed</span>" + (g.length ? "<span>Average original score " + Math.round(g.reduce(function (a, c) { return a + c.x.graded[0].score; }, 0) / g.length) + "%</span>" : "") + '</span></div><div class="cells">' + r.map(function (c) {
+        var on = cell && cell.a === id && cell.s === c.s.id, l = c.x && c.x.graded, last = l && l[l.length - 1], txt, sub = "";
+        if (!c.x) txt = "&ndash;"; else if (last) { txt = last.score + "%"; if (l.length > 1) sub = "was " + l[0].score + "%"; } else { txt = c.s.kind === "final" ? "Set" : c.x.done + "/" + c.x.of; }
+        var cls = !c.x ? " none" : c.x.pass ? " good" : last || c.x.late ? " bad" : c.x.done ? " go" : "";
+        return '<button type="button" class="cell' + cls + (on ? " on" : "") + '" data-do="cell" data-a="' + id + '" data-s="' + c.s.id + '" aria-expanded="' + !!on + '" title="' + esc(c.s.title + ": " + (c.x ? c.x.t + (c.x.late ? ", overdue" : "") : "not assigned")) + '"><span>' + (c.s.kind === "final" ? "Final" : c.s.n) + "</span><b>" + txt + "</b><span>" + (sub || "&nbsp;") + "</span></button>";
+      }).join("") + "</div>" + (cell && cell.a === id ? drill(id, r.filter(function (c) { return c.s.id === cell.s; })[0]) : "") + "</div>";
+    }).join("") : '<p class="empty">No agents have access yet.</p>';
+    h += '</section><section class="panel"><h2>Latest scores</h2>' + (as.length ? as.slice(0, 10).map(function (a) { return '<div class="try"><b style="min-width:170px">' + esc(nameOf(a.agent_id)) + "</b><span>" + esc((ses(a.session_id) || {}).title) + '</span><span class="chip ' + (a.passed ? "good" : "bad") + '">' + a.score + "%</span><span>" + ordinal(a.no) + " score</span><span>" + stamp(a.submitted_at) + '</span><a class="link" href="#r/' + a.id + '">See the answers</a></div>'; }).join("") : '<p class="empty">Scores show here as soon as an agent submits a quiz.</p>') + "</section>";
+    var miss = Object.keys(T.stats).map(function (q) { return T.stats[q]; }).filter(function (q) { return q.missed; }).sort(function (a, b) { return b.missed / b.asked - a.missed / a.asked || b.missed - a.missed; }).slice(0, 10);
+    return h + '<section class="panel"><h2>Most missed questions</h2>' + (miss.length ? miss.map(function (q) { return '<div class="miss"><div>' + esc(q.t) + '<div class="muted">' + esc((ses(q.ses) || {}).title) + '</div></div><div class="muted">Missed ' + q.missed + " of " + q.asked + "</div></div>"; }).join("") : '<p class="empty">Nothing missed yet.</p>') + "</section>";
+  }
+  function assign() {
+    var box = function (kind, id, label) { return '<label class="pick"><input type="checkbox" data-pick="' + kind + '" value="' + id + '"' + (form[kind][id] ? " checked" : "") + "><span>" + label + "</span></label>"; };
+    var ag = D.team.people, all = function (kind, ids) { return ids.every(function (i) { return form[kind][i]; }); };
+    var na = ag.filter(function (p) { return form.a[p.agent_id]; }).length, ns = D.sessions.filter(function (s) { return form.s[s.id]; }).length;
+    return head("Payroll Training", "Pick the people and the sessions. Assigning again changes the dates and never clears progress or scores.") + tabs("assign") + '<section class="panel"><div class="picks"><div><h3>People<button type="button" class="link" data-do="all" data-k="a">' + (all("a", ag.map(function (p) { return p.agent_id; })) ? "Clear" : "Select all") + "</button></h3>" + ag.map(function (p) { return box("a", p.agent_id, esc(p.name) + (p.role === "viewer" ? "" : ' <span class="muted">(teacher)</span>')); }).join("") + '</div><div><h3>Sessions<button type="button" class="link" data-do="all" data-k="s">' + (all("s", D.sessions.map(function (s) { return s.id; })) ? "Clear" : "Select all") + "</button></h3>" + D.sessions.map(function (s) { return box("s", s.id, s.n + ". " + esc(s.title)); }).join("") + '</div></div><div class="row"><label>Due date<input type="date" id="fDue" value="' + form.due + '"></label><label>Quiz opens' + delaySel("fDelay", form.delay) + '</label><button type="button" class="btn primary" data-do="assign"' + (na && ns ? "" : " disabled") + ">Assign" + (na && ns ? " " + plural(ns, "session") + " to " + (na === 1 ? "1 person" : na + " people") : "") + "</button></div></section>";
+  }
+  function content(open) {
+    return head("Payroll Training", "What agents get in each session. Preview opens the lessons and scenarios without saving anything.") + tabs("content") + D.sessions.map(function (s) {
+      var k = KEY[s.id], on = open === s.id;
+      return '<section class="panel"><div class="ses"><div class="num">' + s.n + "</div><div><h3>" + esc(s.title) + "</h3><p>" + esc(s.blurb) + '</p><div class="facts">' + (s.kind === "final" ? "" : "<span>" + plural(s.lessons, "lesson") + "</span><span>" + plural(s.scenarios, "scenario") + "</span>") + "<span>" + plural(s.questions, "question") + '</span></div></div><div class="do">' + (s.kind === "final" ? "" : '<a class="btn" href="#s/' + s.id + '">Preview</a> <a class="btn" href="#content' + (on ? "" : "/" + s.id) + '">' + (on ? "Hide questions" : "Questions") + "</a>") + "</div></div>" + (on ? (k ? k.map(function (q) { return '<div class="res"><div class="q">' + esc(q.q) + '</div><div class="a">Right answer: ' + esc(q.options[0]) + '</div><div class="a">Other choices: ' + q.options.slice(1).map(esc).join(" / ") + '</div><div class="a">' + esc(q.why) + "</div></div>"; }).join("") : '<p class="empty">Loading the questions...</p>') : "") + "</section>";
+    }).join("");
+  }
+
+  // ---- routing ----
+  var lastHash = null;
+  function route() {
+    if (!D) return;
+    var p = (location.hash || "").slice(1).split("/"), T = D.viewer.teacher, y = window.scrollY, same = location.hash === lastHash;
+    lastHash = location.hash;
+    if (p[0] !== "q") quiz = quiz && quiz.sent ? null : quiz;
+    if (p[0] === "s" && p[1]) session(p[1], p[2]);
+    else if (p[0] === "q" && p[1]) quizPage(p[1]);
+    else if (p[0] === "r" && p[1]) result(p[1]);
+    else if (T && p[0] === "assign") app.innerHTML = assign();
+    else if (T && p[0] === "content") {
+      app.innerHTML = content(p[1]);
+      if (p[1] && !KEY[p[1]]) post({ action: "key", session: p[1] }).then(function (j) { KEY[p[1]] = j.questions; route(); }).catch(function (e) { toast(e.message); });
+    }
+    else if (T && p[0] !== "home") app.innerHTML = team();
+    else app.innerHTML = home();
+    window.scrollTo(0, same || p[0] === "content" ? y : 0);
+  }
+  function load() {
+    return BQEBoard.api(FN).then(function (j) { D = j; loadedAt = Date.now(); }).catch(function (e) { if (!D) app.innerHTML = '<div class="panel">Could not load the training: ' + esc(e.message) + "</div>"; else toast(e.message); });
+  }
+  function change(body, msg) { return post(body).then(function (j) { D = j; sure = false; route(); toast(msg); }).catch(function (e) { toast(e.message); }); }
+
+  document.addEventListener("click", function (e) {
+    var im = e.target.closest(".content img");
+    if (im) { $("zoom").innerHTML = '<img src="' + im.src + '" alt="' + esc(im.alt) + '">'; $("zoom").hidden = false; return; }
+    if (e.target.closest("#zoom")) { $("zoom").hidden = true; return; }
+    var b = e.target.closest("[data-do]");
+    if (!b) {
+      if (cell && !e.target.closest("[data-drill], a, button, input, select, label") && !String(getSelection())) { cell = null; sure = false; route(); }
+      return;
+    }
+    var d = b.dataset, k = d.do;
+    if (k === "pick") { var id = SCN_id(); (picked[id] = picked[id] || []).push(+d.k); route(); }
+    else if (k === "next") {
+      var go = function () { if (d.n) location.hash = "#s/" + d.s + "/" + d.n; else if (!mine(d.s)) location.hash = "#content"; else { location.hash = "#home"; toast(mine(d.s).studied_at ? "Lessons and scenarios done." : "Some steps are still open in this session."); } };
+      if (!d.save) return go();
+      b.disabled = true;
+      post({ action: "done", session: d.s, item: d.i }).then(function (j) { var t = mine(d.s); t.done = j.done; t.studied_at = j.studied_at; t.opens = j.opens; go(); }).catch(function (x) { b.disabled = false; toast("Could not save: " + x.message); });
+    }
+    else if (k === "ans") { quiz.ans[quiz.at] = +d.k; store("pt.quiz." + quiz.a, quiz.ans); route(); }
+    else if (k === "qgo") { quiz.at += +d.k; route(); window.scrollTo(0, 0); }
+    else if (k === "submit") {
+      b.disabled = true;
+      post({ action: "quiz_submit", attempt: quiz.a, answers: quiz.ans }).then(function (r) {
+        store("pt.quiz." + quiz.a, null); RES[r.id] = r; quiz = null;
+        if (!r.passed) { delete SES[r.session_id]; Object.keys(SCN).forEach(function (i) { if (SCN[i].session_id === r.session_id) { delete picked[i]; delete SCN[i]; } }); }
+        return load().then(function () { location.replace("#r/" + r.id); });
+      }).catch(function (x) { b.disabled = false; toast("Could not submit: " + x.message); });
+    }
+    else if (k === "cell") { sure = false; cell = cell && cell.a === d.a && cell.s === d.s ? null : { a: d.a, s: d.s }; route(); }
+    else if (k === "close") { cell = null; sure = false; route(); }
+    else if (k === "toassign") { form.a = {}; form.s = {}; form.a[d.a] = form.s[d.s] = 1; cell = null; location.hash = "#assign"; }
+    else if (k === "dsave") change({ action: "assign", agents: [d.a], sessions: [d.s], due: $("dDue").value, delay: $("dDelay") ? +$("dDelay").value : 0 }, "Saved");
+    else if (k === "unassign") { if (!sure) { sure = true; route(); } else { cell = null; change({ action: "unassign", agent: d.a, session: d.s }, "Assignment removed"); } }
+    else if (k === "all") {
+      var ids = d.k === "a" ? D.team.people.map(function (p) { return p.agent_id; }) : D.sessions.map(function (s) { return s.id; }), on = ids.every(function (i) { return form[d.k][i]; });
+      form[d.k] = {}; if (!on) ids.forEach(function (i) { form[d.k][i] = 1; }); route();
+    }
+    else if (k === "assign") {
+      var keys = function (o) { return Object.keys(o).filter(function (i) { return o[i]; }); };
+      b.disabled = true; change({ action: "assign", agents: keys(form.a), sessions: keys(form.s), due: form.due, delay: +form.delay }, "Assigned").then(function () { form.a = {}; form.s = {}; route(); });
+    }
+  });
+  function SCN_id() { var on = document.querySelector(".steps a.on"); return on.getAttribute("href").split("/")[2]; }
+  document.addEventListener("change", function (e) {
+    var t = e.target;
+    if (t.dataset.pick) { form[t.dataset.pick][t.value] = t.checked; route(); }
+    else if (t.id === "fDue") form.due = t.value; else if (t.id === "fDelay") form.delay = t.value;
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && !$("zoom").hidden) $("zoom").hidden = true;
+    else if (e.key === "Escape" && cell) { cell = null; route(); }
+    else if (e.key === "Enter" && e.target.matches && e.target.matches(".content img")) e.target.click();
+  });
+  window.addEventListener("hashchange", route);
+
+  // ---- header, theme, sign-in ----
+  function applyTheme(t) { if (t) document.documentElement.setAttribute("data-theme", t); else document.documentElement.removeAttribute("data-theme"); }
+  try { applyTheme(localStorage.getItem("bqeBoards.theme")); } catch (e) {}
+  $("themeBtn").addEventListener("click", function () {
+    var cur = document.documentElement.getAttribute("data-theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    var t = cur === "dark" ? "light" : "dark"; applyTheme(t); try { localStorage.setItem("bqeBoards.theme", t); } catch (e) {}
+  });
+  $("refreshBtn").addEventListener("click", function () { load().then(function () { route(); toast("Up to date"); }); });
+  $("signOutBtn").addEventListener("click", function () { BQEBoard.signOut(); });
+  function showSignin(msg) { app.hidden = true; $("topbar").hidden = true; $("signin").hidden = false; $("signinMsg").textContent = msg || ""; }
+  $("signInBtn").addEventListener("click", function () { $("signinMsg").textContent = ""; BQEBoard.signIn().catch(function (e) { showSignin(e.message); }); });
+  document.addEventListener("visibilitychange", function () {
+    var h = location.hash.slice(1, 3);
+    if (!document.hidden && started && Date.now() - loadedAt > 300000 && ["s/", "q/", "as"].indexOf(h) < 0 && !cell) load().then(route);
+  });
+  BQEBoard.start({
+    board: "payroll-training", onSignIn: showSignin,
+    onReady: function (v) {
+      started = true; $("signin").hidden = true; app.hidden = false; $("topbar").hidden = false; $("viewerName").textContent = v.name;
+      load().then(route);
+    }
+  });
+})();
+</script>
+</body>
+</html>
